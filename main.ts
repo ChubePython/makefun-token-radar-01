@@ -10,7 +10,7 @@
 // Local run:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
@@ -56,6 +56,7 @@ writeFileSync(join(out, 'data.js'), dataScript(radar));
 function fixDashboardPaths(htmlPath: string, outPath: string) {
   let html = readFileSync(htmlPath, 'utf8');
   html = html.replace('src="../out/data.js"', 'src="../data.js"');
+  chmodSync(outPath, 0o644);
   writeFileSync(outPath, html);
 }
 
