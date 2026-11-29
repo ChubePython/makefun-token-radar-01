@@ -101,6 +101,12 @@ let rankOk = true;
 for (let i = 0; i < rows.length; i++) if (dataRows[i].rank !== rows[i].rank || dataRows[i].slug !== rows[i].slug) rankOk = false;
 check('data.js rows match board.json order and ranks', rankOk, `${dataRows.length} rows`);
 
+// 10. Dashboard asset paths: source references ../out/data.js, generated references ../data.js
+const sourceHtml = readFileSync(join(root, 'dashboard', 'index.html'), 'utf8');
+const genHtml = readFileSync(join(dashDir, 'index.html'), 'utf8');
+check('dashboard source has ../out/data.js', sourceHtml.includes('src="../out/data.js"'), 'source HTML has correct generated path');
+check('dashboard generated has ../data.js', genHtml.includes('src="../data.js"'), 'generated HTML has fixed path');
+
 if (failures.length > 0) {
   console.error(`gate: ${failures.length} check(s) failed: ${failures.join(', ')}`);
   process.exit(1);

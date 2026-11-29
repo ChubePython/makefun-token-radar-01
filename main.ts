@@ -52,6 +52,13 @@ mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
 writeFileSync(join(out, 'data.js'), dataScript(radar));
 
+// Fix asset paths in the copied dashboard files
+function fixDashboardPaths(htmlPath: string, outPath: string) {
+  let html = readFileSync(htmlPath, 'utf8');
+  html = html.replace('src="../out/data.js"', 'src="../data.js"');
+  writeFileSync(outPath, html);
+}
+
 /** Copy one directory's regular files into `to`, skipping names that start with a dot. */
 function copyFiles(from: string, to: string): string[] {
   if (!existsSync(from)) return [];
@@ -67,7 +74,13 @@ function copyFiles(from: string, to: string): string[] {
   return copied;
 }
 
-const dashFiles = copyFiles(join(here, 'dashboard'), join(out, 'dashboard'));
+const dashDest = join(out, 'dashboard');
+const dashFiles = copyFiles(join(here, 'dashboard'), dashDest);
+for (const name of dashFiles) {
+  if (name === 'index.html') {
+    fixDashboardPaths(join(here, 'dashboard', name), join(dashDest, name));
+  }
+}
 const shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
 if (shots.length < 3) {
   process.stderr.write(`token radar: screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`);
